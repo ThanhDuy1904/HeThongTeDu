@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Trang cá nhân – TEDU</title>
+  <link rel="stylesheet" href="../css/style.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <style>
+    .profile-card { display: flex; gap: 28px; align-items: flex-start; }
+    .avatar-circle {
+      width: 100px; height: 100px; border-radius: 50%;
+      background: linear-gradient(135deg, var(--primary), var(--info));
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2.8rem; color: #fff; flex-shrink: 0;
+    }
+    .profile-info { flex: 1; }
+    .info-row { display: flex; gap: 8px; margin-bottom: 10px; align-items: center; }
+    .info-label { font-weight: 600; min-width: 130px; color: #555; }
+    .info-value { color: #333; }
+    .notice-box {
+      background: linear-gradient(135deg, #e8f0fe, #f0e6ff);
+      border-radius: 12px; padding: 20px 24px; margin-bottom: 20px;
+    }
+    .modal {
+      display: none; 
+      position: fixed; 
+      z-index: 1000; 
+      left: 0; 
+      top: 0;
+      width: 100%; 
+      height: 100%; 
+      background: rgba(0,0,0,0.5);
+      overflow-y: auto;
+    }
+    .modal.show { 
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: #fff; 
+      border-radius: 12px; 
+      padding: 32px 40px;
+      max-width: 600px; 
+      width: 90%; 
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
+      margin: 20px;
+    }
+    .modal-header {
+      font-size: 1.3rem; font-weight: 700; margin-bottom: 20px;
+      color: var(--primary); display: flex; align-items: center; gap: 10px;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; margin-bottom: 6px; font-weight: 600; color: #555; }
+    .form-group input {
+      width: 100%; padding: 10px 12px; border: 1px solid #ddd;
+      border-radius: 6px; font-size: 0.95rem;
+    }
+    .form-group input:focus {
+      outline: none; border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(82, 95, 225, 0.1);
+    }
+    .modal-footer {
+      margin-top: 24px; display: flex; gap: 12px; justify-content: flex-end;
+    }
+    .btn-edit {
+      background: var(--primary); color: #fff; border: none;
+      padding: 10px 20px; border-radius: 8px; cursor: pointer;
+      font-size: 0.9rem; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-edit:hover { background: #4051b5; }
+  </style>
+</head>
+<body>
+<div class="layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-brand"><span>🎓</span> TEDU School</div>
+    <nav class="sidebar-nav">
+      <div class="nav-section">Menu</div>
+      <div class="nav-item active" onclick="location.href='dashboard.html'"><i class="fa fa-home"></i> Trang chủ</div>
+      <div class="nav-item" onclick="location.href='classes.html'"><i class="fa fa-school"></i> Lớp học của tôi</div>
+      <div class="nav-item" onclick="location.href='timetable.html'"><i class="fa fa-calendar"></i> Thời khóa biểu</div>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-info">
+        <div class="user-avatar"><i class="fa fa-user"></i></div>
+        <div>
+          <div class="user-name" id="sidebar-username">---</div>
+          <div class="user-role" id="sidebar-role">---</div>
+        </div>
+      </div>
+      <button class="btn-logout" onclick="logout()"><i class="fa fa-sign-out-alt"></i> Đăng xuất</button>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <div class="main-content">
+    <div class="topbar">
+      <div class="topbar-title">👋 Xin chào!</div>
+      <div class="topbar-actions">
+        <span id="top-greeting" style="font-size:.9rem;color:#666"></span>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <!-- Welcome banner -->
+      <div class="notice-box">
+        <h3 style="margin:0 0 8px;color:var(--primary)">🎓 Hệ thống quản lý TEDU School</h3>
+        <p style="margin:0;color:#555">Chào mừng bạn đến với hệ thống quản lý học sinh TEDU.
+           Sử dụng menu bên trái để xem thông tin lớp học và danh sách học sinh.</p>
+      </div>
+
+      <!-- Profile info -->
+      <div class="card" id="profile-card" style="display:none">
+        <div class="card-header" style="display:flex;justify-content:space-between;align-items:center">
+          <div><i class="fa fa-id-card"></i> Thông tin tài khoản</div>
+          <button class="btn-edit" onclick="openEditProfile()">
+            <i class="fa fa-edit"></i> Thay đổi thông tin
+          </button>
+        </div>
+        <div class="card-body">
+          <div class="profile-card">
+            <div class="avatar-circle" id="avatar-letter">?</div>
+            <div class="profile-info" id="profile-info"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- School info & announcements -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px">
+        <div class="card">
+          <div class="card-header"><i class="fa fa-bell"></i> Thông báo</div>
+          <div class="card-body">
+
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header"><i class="fa fa-calendar"></i> Lịch học tuần này</div>
+          <div class="card-body">
+            <table style="font-size:.86rem">
+              <tr><th width="80">Thứ</th><th>Buổi sáng</th><th>Buổi chiều</th></tr>
+              <tbody id="schedule-table-body">
+                <tr><td colspan="3" style="text-align:center;padding:20px;color:#999">Đang tải...</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Edit Profile -->
+<div id="editProfileModal" class="modal" onclick="if(event.target === this) closeEditProfile()">
+  <div class="modal-content">
+    <div class="modal-header">
+      <i class="fa fa-edit"></i> Thay đổi thông tin tài khoản
+    </div>
+    <form id="editProfileForm">
+      <div class="form-group">
+        <label><i class="fa fa-user"></i> Họ và tên</label>
+        <input type="text" id="edit-fullname" placeholder="Nhập họ tên" readonly style="background-color: #f5f5f5; cursor: not-allowed;" />
+      </div>
+      <div class="form-group">
+        <label><i class="fa fa-envelope"></i> Email</label>
+        <input type="email" id="edit-email" placeholder="Nhập email" readonly style="background-color: #f5f5f5; cursor: not-allowed;" />
+      </div>
+      <hr style="margin: 24px 0; border: none; border-top: 1px solid #eee;" />
+      <div class="form-group">
+        <label><i class="fa fa-lock"></i> Mật khẩu hiện tại</label>
+        <input type="password" id="edit-current-password" placeholder="Nhập mật khẩu hiện tại (nếu muốn đổi)" />
+      </div>
+      <div class="form-group">
+        <label><i class="fa fa-key"></i> Mật khẩu mới</label>
+        <input type="password" id="edit-new-password" placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)" />
+      </div>
+      <div class="form-group">
+        <label><i class="fa fa-key"></i> Xác nhận mật khẩu mới</label>
+        <input type="password" id="edit-confirm-password" placeholder="Nhập lại mật khẩu mới" />
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeEditProfile()">Hủy</button>
+        <button type="submit" class="btn btn-primary"><i class="fa fa-save"></i> Lưu thay đổi</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="../js/api.js"></script>
+<script>
+  document.addEventListener('DOMContentLoaded', async () => {
+    if (!requireAuth()) return;
+    const user = getUser();
+    renderUserInfo();
+
+    const greeting = document.getElementById('top-greeting');
+    greeting.textContent = `${user.fullName || user.username} – ${user.role}`;
+
+    // Show profile card
+    const card = document.getElementById('profile-card');
+    card.style.display = '';
+
+    const letter = (user.fullName || user.username || '?')[0].toUpperCase();
+    document.getElementById('avatar-letter').textContent = letter;
+
+    // Load full profile from API to get phone and other details
+    try {
+      const resp = await api.user.getProfile();
+      const profile = resp.data;
+      
+      const info = document.getElementById('profile-info');
+      info.innerHTML = `
+        <div class="info-row"><span class="info-label"><i class="fa fa-user"></i> Họ và tên:</span><span class="info-value"><strong>${profile.fullName || '—'}</strong></span></div>
+        <div class="info-row"><span class="info-label"><i class="fa fa-at"></i> Tên đăng nhập:</span><span class="info-value">${profile.username}</span></div>
+        <div class="info-row"><span class="info-label"><i class="fa fa-envelope"></i> Email:</span><span class="info-value">${profile.email || '—'}</span></div>
+        <div class="info-row"><span class="info-label"><i class="fa fa-shield-alt"></i> Vai trò:</span><span class="info-value"><span class="badge ${user.role === 'ADMIN' ? 'badge-danger' : user.role === 'TEACHER' ? 'badge-warning' : 'badge-success'}">${user.role}</span></span></div>
+      `;
+    } catch (err) {
+      console.error('Load profile error:', err);
+      // Fallback to localStorage data
+      const info = document.getElementById('profile-info');
+      info.innerHTML = `
+        <div class="info-row"><span class="info-label"><i class="fa fa-user"></i> Họ và tên:</span><span class="info-value"><strong>${user.fullName || '—'}</strong></span></div>
+        <div class="info-row"><span class="info-label"><i class="fa fa-at"></i> Tên đăng nhập:</span><span class="info-value">${user.username}</span></div>
+        <div class="info-row"><span class="info-label"><i class="fa fa-envelope"></i> Email:</span><span class="info-value">${user.email || '—'}</span></div>
+        <div class="info-row"><span class="info-label"><i class="fa fa-shield-alt"></i> Vai trò:</span><span class="info-value"><span class="badge ${user.role === 'ADMIN' ? 'badge-danger' : user.role === 'TEACHER' ? 'badge-warning' : 'badge-success'}">${user.role}</span></span></div>
+      `;
+    }
+
+    // Load schedule for student
+    loadMySchedule();
+  });
+
+  async function loadMySchedule() {
+    try {
+      const user = getUser();
+      
+      // Get student info to find class
+      const resp = await api.students.getMe();
+      const myStudent = resp.data;
+
+      if (!myStudent || !myStudent.classId) {
+        document.getElementById('schedule-table-body').innerHTML = `
+          <tr><td colspan="3" style="text-align:center;padding:20px;color:#999">Bạn chưa được phân lớp</td></tr>
+        `;
+        return;
+      }
+
+      // Load schedules for the class
+      const scheduleResp = await api.schedules.getByClass(myStudent.classId);
+      const schedules = scheduleResp.data;
+
+      if (schedules.length === 0) {
+        document.getElementById('schedule-table-body').innerHTML = `
+          <tr><td colspan="3" style="text-align:center;padding:20px;color:#999">Chưa có thời khóa biểu</td></tr>
+        `;
+        return;
+      }
+
+      // Group by day of week and session (morning/afternoon)
+      const dayNames = {
+        2: 'Thứ 2',
+        3: 'Thứ 3',
+        4: 'Thứ 4',
+        5: 'Thứ 5',
+        6: 'Thứ 6',
+        7: 'Thứ 7',
+        1: 'Chủ nhật'
+      };
+
+      const schedulesByDay = {};
+      [2, 3, 4, 5, 6, 7, 1].forEach(day => {
+        schedulesByDay[day] = { morning: [], afternoon: [] };
+      });
+
+      schedules.forEach(s => {
+        const hour = parseInt(s.startTime.split(':')[0]);
+        const session = hour < 12 ? 'morning' : 'afternoon';
+        if (schedulesByDay[s.dayOfWeek]) {
+          schedulesByDay[s.dayOfWeek][session].push(s.subject);
+        }
+      });
+
+      // Render table
+      const tbody = document.getElementById('schedule-table-body');
+      tbody.innerHTML = '';
+
+      [2, 3, 4, 5, 6].forEach(day => { // Only weekdays
+        const morning = schedulesByDay[day].morning.join(', ') || '—';
+        const afternoon = schedulesByDay[day].afternoon.join(', ') || '—';
+        
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${dayNames[day]}</strong></td>
+            <td>${morning}</td>
+            <td>${afternoon}</td>
+          </tr>
+        `;
+      });
+
+    } catch (err) {
+      console.error('Load schedule error:', err);
+      document.getElementById('schedule-table-body').innerHTML = `
+        <tr><td colspan="3" style="text-align:center;padding:20px;color:#f44">Lỗi tải dữ liệu</td></tr>
+      `;
+    }
+  }
+
+  // Edit Profile Functions
+  let currentUserProfile = null;
+
+  async function openEditProfile() {
+    const user = getUser();
+    
+    // Open modal first with localStorage data
+    document.getElementById('edit-fullname').value = user.fullName || '';
+    document.getElementById('edit-email').value = user.email || '';
+    document.getElementById('edit-current-password').value = '';
+    document.getElementById('edit-new-password').value = '';
+    document.getElementById('edit-confirm-password').value = '';
+    
+    openModal('editProfileModal');
+    
+    // Try to load full profile from API
+    try {
+      const resp = await api.user.getProfile();
+      currentUserProfile = resp.data;
+      
+      // Update form with API data
+      document.getElementById('edit-fullname').value = currentUserProfile.fullName || '';
+      document.getElementById('edit-email').value = currentUserProfile.email || '';
+    } catch (err) {
+      console.error('Load profile error:', err);
+      // Modal already open, just show warning
+      showToast('Không thể tải một số thông tin, nhưng bạn vẫn có thể cập nhật', 'info');
+    }
+  }
+
+  function closeEditProfile() {
+    closeModal('editProfileModal');
+  }
+
+  document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    
+    const fullName = document.getElementById('edit-fullname').value.trim();
+    const email = document.getElementById('edit-email').value.trim();
+    const currentPassword = document.getElementById('edit-current-password').value;
+    const newPassword = document.getElementById('edit-new-password').value;
+    const confirmPassword = document.getElementById('edit-confirm-password').value;
+
+    try {
+      let updated = false;
+
+      // Change password if provided
+      if (currentPassword && newPassword) {
+        if (newPassword !== confirmPassword) {
+          showToast('Mật khẩu xác nhận không khớp', 'error');
+          return;
+        }
+        if (newPassword.length < 6) {
+          showToast('Mật khẩu mới phải có ít nhất 6 ký tự', 'error');
+          return;
+        }
+        
+        await api.user.changePassword({ currentPassword, newPassword, confirmPassword });
+        updated = true;
+      }
+
+      if (updated) {
+        showToast('Đổi mật khẩu thành công!', 'success');
+        closeEditProfile();
+      } else {
+        showToast('Không có thay đổi nào', 'info');
+      }
+    } catch (err) {
+      console.error('Update profile error:', err);
+      showToast(err.message || 'Cập nhật thất bại', 'error');
+    }
+  });
+</script>
+</body>
+</html>
